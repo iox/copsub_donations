@@ -1,12 +1,22 @@
 # Be sure to restart your server when you modify this file.
 
-# Your secret key is used for verifying the integrity of signed cookies.
-# If you change this key, all old signed cookies will become invalid!
+# The secret is never committed, because this repository is public. In production,
+# set SECRET_KEY_BASE in .env.production (use `rake secret` to generate a value).
+# The app refuses to start without it.
+secret_key_base =
+  if Rails.env.production?
+    ENV['SECRET_KEY_BASE'].to_s
+  else
+    ENV['SECRET_KEY_BASE'].presence || 'insecure secret, only for development and test ' * 2
+  end
 
-# Make sure the secret is at least 30 characters and all random,
-# no regular words or you'll be exposed to dictionary attacks.
-# You can use `rake secret` to generate a secure secret key.
+if secret_key_base.length < 64
+  raise 'SECRET_KEY_BASE is missing or too short, set it in .env.production (use `rake secret`)'
+end
 
-# Make sure your secret_key_base is kept private
-# if you're sharing your code publicly.
-CopsubDonations::Application.config.secret_key_base = 'db03f6a8a9308e055bbced8f9839519d325beb407945cd51cd26ad36b451bd8c1cf7d37e9cfe2522e27a00371b3e96c730804d0c8b7dc2c44cccce8877af1bec'
+CopsubDonations::Application.config.secret_key_base = secret_key_base
+
+# Hobo signs the password reset and invitation links with secret_token, not with
+# secret_key_base. When it is not set, anyone can calculate a valid link.
+CopsubDonations::Application.config.secret_token =
+  OpenSSL::HMAC.hexdigest('SHA256', secret_key_base, 'hobo lifecycle keys')

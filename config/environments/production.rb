@@ -86,7 +86,10 @@ CopsubDonations::Application.configure do
     :email_prefix => "[COPSUB DONATIONS ERROR] ",
     :sender_address => %{"no-reply" <no-reply@copsub.com>},
 #    :exception_recipients => %w{rhh@copsub.dk}
-    :exception_recipients => %w{ignacio@ihuerta.net}
+    :exception_recipients => %w{ignacio@ihuerta.net},
+    # Leave out the "session" and "environment" sections: they contain the
+    # session id, the login cookies and the secret_key_base
+    :sections => %w{request backtrace}
   }
   
   ActionMailer::Base.delivery_method = :smtp
