@@ -33,8 +33,17 @@ class PaypalController < ApplicationController
   
   
   
+  # Creates a monthly billing plan and agreement. One time Paypal donations are
+  # handled entirely in the browser and must never reach this endpoint.
   def generate_payment_token
-    
+    if params['plan'].blank? || params['plan'] == 'onetime'
+      return render json: { error: 'Invalid plan' }, status: 422
+    end
+
+    unless params['selected_amount'].to_s =~ /\A\d+(\.\d{1,2})?\z/ && params['selected_amount'].to_f > 0
+      return render json: { error: 'Invalid amount' }, status: 422
+    end
+
     plan = Plan.new({
       "name" => "Copenhagen Suborbitals Support Group - #{params['plan'].upcase}",
       "description" => "Copenhagen Suborbitals Support Group - #{params['plan'].upcase}",
@@ -61,14 +70,20 @@ class PaypalController < ApplicationController
       }
     })
     
-    plan.create
-    
+    # The SDK returns false on validation errors, instead of raising an exception
+    unless plan.create
+      logger.error "Paypal plan creation failed: #{plan.error.inspect}"
+      return render json: plan.error, status: 500
+    end
     
     patch = PayPal::SDK::REST::Patch.new
     patch.op = "replace"
     patch.path = "/"
     patch.value = { :state => "ACTIVE" }
-    plan.update(patch)
+    unless plan.update(patch)
+      logger.error "Paypal plan activation failed: #{plan.error.inspect}"
+      return render json: plan.error, status: 500
+    end
     
     agreement = Agreement.new({
       "name" => "Copenhagen Suborbitals Support Group - #{params['plan'].upcase}",
