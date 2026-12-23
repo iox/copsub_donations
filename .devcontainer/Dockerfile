@@ -29,7 +29,8 @@ RUN mkdir -p $INSTALL_PATH
 WORKDIR $INSTALL_PATH
 
 # Install nodejs
-RUN curl -sL https://deb.nodesource.com/setup_9.x | bash - && apt-get install -y nodejs
+# (the official binary, because the nodesource repository for this version is gone)
+RUN curl -fsSL https://nodejs.org/dist/v9.11.2/node-v9.11.2-linux-x64.tar.gz | tar xz -C /usr/local --strip-components=1
 
 
 

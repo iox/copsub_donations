@@ -9,7 +9,7 @@ class StripeController < ApplicationController
   def new_recurring_payment_session
     # Stripe no longer supports manually setting the price id for a certain plan
     # This is a workaround
-    mach1_price_id_development = "price_1IuxHYHZGxJbl38FlPKw6dvU"
+    mach1_price_id_development = "price_1O1TUsHZGxJbl38FcDd3JDF0"
     mach1_price_id_production = "price_1IuxGrHZGxJbl38Fhnkr0Scm"
     if params['plan_id'] == 'mach1'
       params['plan_id'] = Rails.env.production? ? mach1_price_id_production : mach1_price_id_development
@@ -24,7 +24,7 @@ class StripeController < ApplicationController
       mode: 'subscription',
       line_items: [{
         quantity: 1,
-        price: params['plan_id'], # this will be either 'mach1', 'mach2' or 'mach3'
+        price: params['plan_id'], # the mach1 price id, or 'mach2' to 'mach5' (see lib/tasks/stripe_plans.rake)
       }],
     )
     render status: 200, json: {session_id: session.id}
